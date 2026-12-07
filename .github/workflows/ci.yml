@@ -70,6 +70,24 @@ jobs:
       - name: Check lab3 model metrics
         run: python3 lab3/tools/metrics.py
 
+      - name: Configure lab4
+        run: cmake -S lab4 -B build4 -DENABLE_COVERAGE=ON
+
+      - name: Build lab4
+        run: cmake --build build4
+
+      - name: Run lab4 tests
+        run: ctest --test-dir build4 --output-on-failure
+
+      - name: Smoke-run the lab4 console app
+        run: |
+          printf 'heap\n5 3 1\nstooge\n9 2 7\nheapvec\n4 1 3\nstoogevec\n6 2 5\nbooks\naddv 1\naddv 2\naddv 3\nadde 1 2\nadde 2 3\nadde 3 3\nadde 1 3\nhasv 2\nhase 1 2\ncounts\ndegrees 1\nedeg 3 3\nlist\nrlist\nedges\nredges\nincident 3\nadjacent 1\nradjacent 1\nfadjacent 1\nprint\ncopy\nerasei 1\nlist\nrmv 3\nrme 1 2\nclear\nexit\n' | ./build4/lab4_app > /dev/null
+      - name: Check lab4 coverage
+        run: gcovr --root . --filter 'lab4/include/' --filter 'lab4/src/' --fail-under-line 90 --print-summary build4
+
+      - name: Static analysis of lab4
+        run: cppcheck --enable=warning,style --error-exitcode=1 --suppress=missingIncludeSystem -I lab4/include lab4/src lab4/app lab4/tests
+
   release:
     runs-on: ubuntu-latest
     needs: build-and-test
@@ -100,24 +118,29 @@ jobs:
                 -DCMAKE_BUILD_TYPE=Release \
                 -DCMAKE_EXE_LINKER_FLAGS="-static"
           cmake --build build-release-lab3 --target lab3_app
+          cmake -S lab4 -B build-release-lab4 \
+                -DCMAKE_BUILD_TYPE=Release \
+                -DCMAKE_EXE_LINKER_FLAGS="-static"
+          cmake --build build-release-lab4 --target lab4_app
 
       - name: Check the binary is self-contained
         run: |
-          file build-release/lab1_app build-release-lab2/lab2_app build-release-lab3/lab3_app
+          file build-release/lab1_app build-release-lab2/lab2_app build-release-lab3/lab3_app build-release-lab4/lab4_app
           ldd build-release/lab1_app || echo "lab1_app статически слинкован"
           ldd build-release-lab2/lab2_app || echo "lab2_app статически слинкован"
           ldd build-release-lab3/lab3_app || echo "lab3_app статически слинкован"
+          ldd build-release-lab4/lab4_app || echo "lab4_app статически слинкован"
 
       - name: Determine release name
         id: meta
         run: |
           if [ "${{ github.ref_type }}" = "tag" ]; then
             echo "tag=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
-            echo "title=Лабораторные работы 1–3 (${{ github.ref_name }})" >> "$GITHUB_OUTPUT"
+            echo "title=Лабораторные работы 1–4 (${{ github.ref_name }})" >> "$GITHUB_OUTPUT"
             echo "flags=" >> "$GITHUB_OUTPUT"
           else
             echo "tag=main-${{ github.run_number }}" >> "$GITHUB_OUTPUT"
-            echo "title=Лабораторные работы 1–3 (сборка main #${{ github.run_number }})" >> "$GITHUB_OUTPUT"
+            echo "title=Лабораторные работы 1–4 (сборка main #${{ github.run_number }})" >> "$GITHUB_OUTPUT"
             echo "flags=--prerelease" >> "$GITHUB_OUTPUT"
           fi
 
@@ -130,5 +153,5 @@ jobs:
              build-release-lab2/lab2_app \
              build-release-lab3/lab3_app \
              --title "${{ steps.meta.outputs.title }}" \
-             --notes "Консольные приложения лабораторных работ 1, 2 и 3. Статически слинкованные бинарные файлы для Linux x86-64." \
+             --notes "Консольные приложения лабораторных работ 1–4. Статически слинкованные бинарные файлы для Linux x86-64." \
              ${{ steps.meta.outputs.flags }}

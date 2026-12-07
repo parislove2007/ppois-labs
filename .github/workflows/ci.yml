@@ -152,6 +152,7 @@ jobs:
              build-release/lab1_app \
              build-release-lab2/lab2_app \
              build-release-lab3/lab3_app \
+             build-release-lab4/lab4_app \
              --title "${{ steps.meta.outputs.title }}" \
              --notes "Консольные приложения лабораторных работ 1–4. Статически слинкованные бинарные файлы для Linux x86-64." \
              ${{ steps.meta.outputs.flags }}

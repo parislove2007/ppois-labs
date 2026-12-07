@@ -244,7 +244,7 @@ TEST(GraphTest, CopyAssignmentReplacesContent)
 TEST(GraphTest, CopyAssignmentHandlesSelfAssignment)
 {
     graph::Graph<int> graph = makeSampleGraph();
-    graph::Graph<int>& reference = graph;
+    const graph::Graph<int>& reference = graph;
     graph = reference;
     EXPECT_EQ(graph.vertexCount(), 5u);
     EXPECT_EQ(graph.edgeCount(), 5u);

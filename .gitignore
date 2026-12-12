@@ -89,3 +89,8 @@ docs/
 build3/
 build4/
 build4-cov/
+
+# Каталоги сборки extra_lab
+build-extra/
+build-extra-cov/
+build-extra-asan/

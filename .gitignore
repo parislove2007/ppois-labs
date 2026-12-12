@@ -84,3 +84,8 @@ build2/
 __pycache__/
 *.pyc
 docs/
+
+# Каталоги сборки lab3 и lab4
+build3/
+build4/
+build4-cov/
